@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Heart Maze</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe6ee 100%);
+            color: #7a3b8a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(255, 77, 141, 0.15);
+            overflow: hidden;
+            border: 2px solid #ffd1dc;
+        }
+
+        .header {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(90deg, #ff6b9d 0%, #ff8e6e 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header h1 {
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .floating-hearts {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0.3;
+            animation: float 5s infinite ease-in-out;
+        }
+
+        .heart-1 { top: 15px; left: 10%; animation-delay: 0s; }
+        .heart-2 { top: 30px; right: 15%; animation-delay: 1s; }
+        .heart-3 { bottom: 20px; left: 15%; animation-delay: 2s; }
+        .heart-4 { bottom: 10px; right: 10%; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(10deg); }
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Creator Screen */
+        .creator-screen {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #fff9fb;
+            border-radius: 15px;
+            border-left: 5px solid #ff6b9d;
+        }
+
+        .form-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            color: #ff6b9d;
+            font-size: 1.3rem;
+        }
+
+        .form-title i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #7a3b8a;
+        }
+
+        .form-group input, 
+        .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ffd1dc;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, 
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff6b9d;
+            box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.2);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .upload-section {
+            border: 3px dashed #ffd1dc;
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .upload-section:hover {
+            border-color: #ff6b9d;
+            background: rgba(255, 107, 157, 0.05);
+        }
+
+        .upload-section i {
+            font-size: 3rem;
+            color: #ff6b9d;
+            margin-bottom: 15px;
+        }
+
+        .preview-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .preview-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid #ff8e6e;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .preview-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .memories-section {
+            margin-top: 20px;
+        }
+
+        .memory-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .memory-input input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ffd1dc;
+            border-radius: 8px;
+        }
+
+        .add-memory {
+            padding: 12px 25px;
+            background: #ff6b9d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .memories-list {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .memory-item {
+            background: white;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 4px solid #ff8e6e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .memory-item button {
+            background: none;
+            border: none;
+            color: #ff6b9d;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Player Screen */
+        .player-screen {
+            text-align: center;
+        }
+
+        .welcome-area {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(90deg, rgba(255,107,157,0.1) 0%, rgba(255,142,110,0.1) 100%);
+            border-radius: 15px;
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+            color: #ff6b9d;
+            margin-bottom: 10px;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            color: #7a3b8a;
+            opacity: 0.9;
+        }
+
+        .maze-container {
+            max-width: 400px;
+            margin: 0 auto 30px;
+        }
+
+        .maze-instructions {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #7a3b8a;
+            padding: 15px;
+            background: #fff9fb;
+            border-radius: 10px;
+        }
+
+        .maze-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .maze-cell {
+            aspect-ratio: 1;
+            background: rgba(255, 107, 157, 0.1);
+            border: 2px solid rgba(255, 107, 157, 0.3);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.8rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .maze-cell:hover {
+            background: rgba(255, 107, 157, 0.2);
+            transform: scale(1.05);
+        }
+
+        .maze-cell.path {
+            background: rgba(255, 107, 157, 0.25);
+        }
+
+        .maze-cell.current {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff8e6e 100%);
+            color: white;
+            animation: pulse 1.5s infinite;
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+        }
+
+        .maze-cell.wrong {
+            animation: shake 0.5s;
+            background: rgba(255, 50, 50, 0.2);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4); }
+            50% { box-shadow: 0 5px 25px rgba(255, 107, 157, 0.7); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Memory Popup */
+        .memory-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .popup-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border: 5px solid #ff6b9d;
+            position: relative;
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #ff6b9d;
+            cursor: pointer;
+        }
+
+        .popup-img {
+            width: 200px;
+            height: 200px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px auto;
+            border: 4px solid #ff8e6e;
+        }
+
+        .popup-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .popup-text {
+            font-size: 1.3rem;
+            color: #7a3b8a;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        /* Treasure Screen */
+        .treasure-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .treasure-header {
+            font-size: 2.5rem;
+            color: #ff6b9d;
+            margin-bottom: 20px;
+        }
+
+        .treasure-content {
+            background: #fff9fb;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 3px solid #ffd1dc;
+        }
+
+        .love-letter {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            text-align: left;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            border-left: 5px solid #ff6b9d;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .gallery {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .gallery-item {
+            width: 150px;
+            height: 150px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 4px solid #ff8e6e;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .final-question {
+            font-size: 2.2rem;
+            color: #ff6b9d;
+            margin: 40px 0;
+            font-weight: bold;
+        }
+
+        /* Buttons */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            position: relative;
+            min-height: 120px;
+        }
+
+        .btn {
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #ff6b9d, #ff8e6e);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 107, 157, 0.4);
+            position: static !important;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 107, 157, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 107, 157, 0.1);
+            color: #ff6b9d;
+            border: 2px solid #ff6b9d;
+            position: static !important;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 107, 157, 0.2);
+            transform: translateY(-3px);
+        }
+
+        /* Escape Button */
+        .btn-escape {
+            background: rgba(255, 107, 157, 0.1);
+            color: #ff6b9d;
+            border: 2px solid #ff6b9d;
+            position: absolute;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .btn-escape:hover {
+            background: rgba(255, 107, 157, 0.2);
+        }
+
+        /* Escape Messages */
+        .escape-message {
+            position: fixed;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            font-weight: bold;
+            color: #ff6b9d;
+            border: 3px solid #ffd1dc;
+            animation: messageFloat 2s forwards;
+            pointer-events: none;
+            max-width: 250px;
+            text-align: center;
+        }
+
+        @keyframes messageFloat {
+            0% { opacity: 0; transform: translateY(0) scale(0.5); }
+            20% { opacity: 1; transform: translateY(-20px) scale(1); }
+            80% { opacity: 1; transform: translateY(-100px) scale(1); }
+            100% { opacity: 0; transform: translateY(-120px) scale(0.8); }
+        }
+
+        /* Share Section */
+        .share-section {
+            background: linear-gradient(90deg, rgba(255,107,157,0.1) 0%, rgba(255,142,110,0.1) 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .share-title {
+            color: #ff6b9d;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .link-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .link-container input {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #ffd1dc;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .link-container button {
+            padding: 14px 25px;
+            background: #7a3b8a;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .instructions {
+            font-size: 0.9rem;
+            color: #7a3b8a;
+            opacity: 0.8;
+        }
+
+        .short-url {
+            background: rgba(255, 107, 157, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid #ff6b9d;
+        }
+
+        .short-url a {
+            color: #ff6b9d;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 1.1rem;
+            word-break: break-all;
+        }
+
+        .short-url a:hover {
+            text-decoration: underline;
+        }
+
+        /* Yes Celebration */
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .maze-grid { max-width: 300px; margin: 0 auto; }
+            .buttons { min-height: 180px; flex-direction: column; }
+            .btn { width: 100%; max-width: 300px; margin: 0 auto; }
+            .link-container { flex-direction: column; }
+            .gallery-item { width: 130px; height: 130px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="floating-hearts heart-1">❤</div>
+            <div class="floating-hearts heart-2">💕</div>
+            <div class="floating-hearts heart-3">💖</div>
+            <div class="floating-hearts heart-4">💝</div>
+            <h1 id="page-title">💝 Create Your Valentine's Maze</h1>
+            <p id="page-subtitle">Design a personalized romantic adventure</p>
+        </div>
+
+        <!-- Creator Screen -->
+        <div class="screen active" id="creator-screen">
+            <div class="creator-screen">
+                <!-- Personal Details -->
+                <div class="form-section">
+                    <div class="form-title">
+                        <i class="fas fa-heart"></i> Personal Details
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="valentine-name">Your Valentine's Name</label>
+                        <input type="text" id="valentine-name" placeholder="Enter their name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="your-name">Your Name</label>
+                        <input type="text" id="your-name" placeholder="Enter your name">
+                    </div>
+                </div>
+
+                <!-- Love Message -->
+                <div class="form-section">
+                    <div class="form-title">
+                        <i class="fas fa-envelope"></i> Love Letter
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="love-message">Your Personal Message</label>
+                        <textarea id="love-message">My dearest, every moment with you is a treasure. Your smile lights up my world, and your love gives me strength. Today, I want to ask you something very special...</textarea>
+                    </div>
+                </div>
+
+                <!-- Photos & Memories -->
+                <div class="form-section">
+                    <div class="form-title">
+                        <i class="fas fa-images"></i> Photos & Memories
+                    </div>
+                    
+                    <p style="margin-bottom: 15px; color: #7a3b8a;">
+                        Upload photos and add funny/sweet memories. These will appear randomly when wrong maze paths are chosen!
+                    </p>
+                    
+                    <!-- Photo Upload -->
+                    <div class="upload-section" id="upload-section">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload photos (up to 6)</p>
+                        <p><small>These will appear as memory popups in the maze</small></p>
+                    </div>
+                    <input type="file" id="image-upload" accept="image/*" multiple style="display: none;">
+                    
+                    <div class="preview-area" id="preview-area">
+                        <!-- Images will appear here -->
+                    </div>
+                    
+                    <!-- Memory Inputs -->
+                    <div class="memories-section">
+                        <label style="display: block; margin: 20px 0 10px;">Add Fun Memories</label>
+                        <div class="memory-input">
+                            <input type="text" id="memory-input" placeholder="E.g., Remember when we got lost in the rain?">
+                            <button class="add-memory" id="add-memory">Add</button>
+                        </div>
+                        
+                        <div class="memories-list" id="memories-list">
+                            <!-- Memories will appear here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <div class="buttons">
+                    <button class="btn btn-primary" id="generate-btn">
+                        <i class="fas fa-magic"></i> Create Valentine's Maze
+                    </button>
+                </div>
+
+                <!-- Share Section (Hidden initially) -->
+                <div class="share-section" id="share-section">
+                    <h3 class="share-title">🎉 Your Maze is Ready!</h3>
+                    <p style="margin-bottom: 20px;">Share this special link with your Valentine:</p>
+                    
+                    <div class="link-container">
+                        <input type="text" id="share-link" readonly>
+                        <button id="copy-btn"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    
+                    <div class="short-url" id="short-url-container">
+                        <p style="margin-bottom: 8px; font-weight: bold;">Short Link (Better for sharing):</p>
+                        <a href="#" id="short-link" target="_blank">Click to generate</a>
+                    </div>
+                    
+                    <p class="instructions">
+                        <strong>Important:</strong> Once you send this link, your Valentine will only see the maze experience - they won't be able to access this creator page.
+                    </p>
+                    
+                    <div class="buttons" style="margin-top: 20px;">
+                        <button class="btn btn-secondary" id="preview-btn">
+                            <i class="fas fa-eye"></i> Preview Maze
+                        </button>
+                        <button class="btn btn-primary" id="new-maze-btn">
+                            <i class="fas fa-plus"></i> Create Another Maze
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Player Screen (What Valentine Sees) -->
+        <div class="screen" id="player-screen">
+            <div class="player-screen">
+                <!-- Maze View -->
+                <div id="maze-view">
+                    <div class="welcome-area">
+                        <h2 class="welcome-title">Hello, <span id="player-valentine-name">Valentine</span>!</h2>
+                        <p class="welcome-subtitle">
+                            <span id="player-your-name">Someone special</span> has created a maze just for you.<br>
+                            Find your way to the heart to discover a secret message!
+                        </p>
+                    </div>
+                    
+                    <div class="maze-container">
+                        <div class="maze-instructions">
+                            <i class="fas fa-compass"></i> 
+                            Click on cells to navigate. Wrong choices will reveal fun memories!
+                        </div>
+                        
+                        <div class="maze-grid" id="maze-grid">
+                            <!-- Maze cells will be generated here -->
+                        </div>
+                        
+                        <div class="buttons">
+                            <button class="btn btn-primary" id="start-btn">
+                                <i class="fas fa-play"></i> Start Journey
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Treasure View (Hidden Initially) -->
+                <div id="treasure-view" style="display: none;">
+                    <div class="treasure-screen">
+                        <h2 class="treasure-header">🎉 You Found My Heart! 🎉</h2>
+                        
+                        <div class="treasure-content">
+                            <h3 style="color: #ff6b9d; margin-bottom: 20px;">
+                                <i class="fas fa-scroll"></i> A Letter for You
+                            </h3>
+                            
+                            <div class="love-letter" id="love-letter">
+                                <!-- Love letter will appear here -->
+                            </div>
+                            
+                            <h3 style="color: #ff6b9d; margin: 30px 0 20px;">
+                                <i class="fas fa-images"></i> Our Memories
+                            </h3>
+                            
+                            <div class="gallery" id="memory-gallery">
+                                <!-- Memory gallery will appear here -->
+                            </div>
+                            
+                            <div class="final-question">
+                                <span id="final-valentine-name">Valentine</span>, will you be my Valentine?
+                            </div>
+                            
+                            <div class="buttons" id="final-buttons">
+                                <!-- YES button -->
+                                <button class="btn btn-primary" id="yes-btn">
+                                    <i class="fas fa-heart"></i> YES, WITH ALL MY HEART!
+                                </button>
+                                
+                                <!-- NO button - this one escapes -->
+                                <button class="btn btn-escape" id="no-btn">
+                                    <i class="fas fa-smile-wink"></i> Hmm, let me think...
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Memory Popup -->
+    <div class="memory-popup" id="memory-popup">
+        <div class="popup-content">
+            <button class="popup-close" id="popup-close">×</button>
+            <h3 style="color: #ff6b9d; margin-bottom: 15px;">
+                <i class="fas fa-star"></i> Memory Unlocked!
+            </h3>
+            
+            <div class="popup-img" id="popup-img">
+                <!-- Memory image will appear here -->
+            </div>
+            
+            <div class="popup-text" id="popup-text">
+                <!-- Memory text will appear here -->
+            </div>
+            
+            <button class="btn btn-primary" id="popup-continue">
+                Continue Journey
+            </button>
+        </div>
+    </div>
+
+    <!-- Celebration Container -->
+    <div class="celebration" id="celebration"></div>
+
+    <script>
+        // DOM Elements
+        const creatorScreen = document.getElementById('creator-screen');
+        const playerScreen = document.getElementById('player-screen');
+        const pageTitle = document.getElementById('page-title');
+        const pageSubtitle = document.getElementById('page-subtitle');
+        
+        // Creator elements
+        const valentineNameInput = document.getElementById('valentine-name');
+        const yourNameInput = document.getElementById('your-name');
+        const loveMessageInput = document.getElementById('love-message');
+        const uploadSection = document.getElementById('upload-section');
+        const imageUpload = document.getElementById('image-upload');
+        const previewArea = document.getElementById('preview-area');
+        const memoryInput = document.getElementById('memory-input');
+        const addMemoryBtn = document.getElementById('add-memory');
+        const memoriesList = document.getElementById('memories-list');
+        const generateBtn = document.getElementById('generate-btn');
+        const shareSection = document.getElementById('share-section');
+        const shareLinkInput = document.getElementById('share-link');
+        const copyBtn = document.getElementById('copy-btn');
+        const previewBtn = document.getElementById('preview-btn');
+        const newMazeBtn = document.getElementById('new-maze-btn');
+        const shortUrlContainer = document.getElementById('short-url-container');
+        const shortLink = document.getElementById('short-link');
+        
+        // Player elements
+        const playerValentineName = document.getElementById('player-valentine-name');
+        const playerYourName = document.getElementById('player-your-name');
+        const mazeGrid = document.getElementById('maze-grid');
+        const startBtn = document.getElementById('start-btn');
+        const mazeView = document.getElementById('maze-view');
+        const treasureView = document.getElementById('treasure-view');
+        const loveLetter = document.getElementById('love-letter');
+        const memoryGallery = document.getElementById('memory-gallery');
+        const finalValentineName = document.getElementById('final-valentine-name');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const finalButtons = document.getElementById('final-buttons');
+        
+        // Popup elements
+        const memoryPopup = document.getElementById('memory-popup');
+        const popupClose = document.getElementById('popup-close');
+        const popupImg = document.getElementById('popup-img');
+        const popupText = document.getElementById('popup-text');
+        const popupContinue = document.getElementById('popup-continue');
+        
+        // Celebration
+        const celebration = document.getElementById('celebration');
+        
+        // Data storage
+        let mazeData = {
+            valentineName: '',
+            yourName: '',
+            loveMessage: '',
+            images: [],
+            memories: [],
+            escapeMessages: [
+                "Oh no you don't!",
+                "Not so fast!",
+                "You know you want to say yes!",
+                "My heart can't take a no!",
+                "Try again! 😉",
+                "Nice try!",
+                "You're stuck with me!",
+                "No escaping!",
+                "The YES button is right there!",
+                "Come back here!",
+                "Don't break my heart!",
+                "I'll follow you everywhere!",
+                "You can run but you can't hide!",
+                "Just say yes already!",
+                "I'm not taking no for an answer!",
+                "You know we're meant to be!",
+                "Your cursor can't resist me!",
+                "YES is the only option!",
+                "Think about all the good times!",
+                "My love will chase you forever!"
+            ]
+        };
+        
+        let currentMode = 'creator'; // 'creator' or 'player'
+        let currentPosition = 0;
+        const correctPath = [0, 1, 2, 5, 8]; // Correct maze path indices
+        let wrongCellsWithMemories = []; // Track which wrong cells have memories
+        let escapeAttempts = 0; // Track how many times they tried to click "No"
+        let currentMazeId = null; // Store the current maze ID for short URLs
+        
+        // Set default memories
+        mazeData.memories = [
+            "Remember our first coffee together?",
+            "That time we danced in the rain",
+            "Our inside joke about pigeons",
+            "The way you laugh at my silly jokes",
+            "That song that always makes us smile"
+        ];
+        
+        // Initialize
+        function init() {
+            // Check if we're in player mode (from shared link)
+            const hash = window.location.hash.substring(1);
+            
+            if (hash && hash.startsWith('maze=')) {
+                // We're in player mode - hide creator completely
+                currentMode = 'player';
+                creatorScreen.classList.remove('active');
+                playerScreen.classList.add('active');
+                
+                // Try to load data from URL hash
+                loadDataFromHash();
+                
+                // Update page title
+                pageTitle.textContent = "💝 Valentine's Heart Maze";
+                pageSubtitle.textContent = "A special adventure just for you";
+            }
+            
+            // Pre-fill example data for demo
+            if (!localStorage.getItem('lastValentineName')) {
+                valentineNameInput.value = "Alex";
+                yourNameInput.value = "Jordan";
+            } else {
+                valentineNameInput.value = localStorage.getItem('lastValentineName') || '';
+                yourNameInput.value = localStorage.getItem('lastYourName') || '';
+            }
+            
+            // Initialize memories list
+            updateMemoriesList();
+        }
+        
+        // Load data from URL hash (short URL)
+        function loadDataFromHash() {
+            const hash = window.location.hash.substring(1);
+            
+            if (hash.startsWith('maze=')) {
+                const mazeId = hash.split('=')[1];
+                
+                // Try to load from localStorage
+                const savedMaze = localStorage.getItem(`valentineMaze_${mazeId}`);
+                
+                if (savedMaze) {
+                    try {
+                        const parsedData = JSON.parse(savedMaze);
+                        
+                        // Update player screen with loaded data
+                        updatePlayerScreen(parsedData);
+                        buildMaze();
+                    } catch (e) {
+                        console.error("Error loading maze data:", e);
+                        // Use default data if loading fails
+                        useDefaultData();
+                    }
+                } else {
+                    // No data found - use defaults
+                    useDefaultData();
+                }
+            }
+        }
+        
+        // Use default data
+        function useDefaultData() {
+            mazeData.valentineName = "Valentine";
+            mazeData.yourName = "Your Secret Admirer";
+            mazeData.loveMessage = "I have something very special to ask you...";
+            updatePlayerScreen(mazeData);
+            buildMaze();
+        }
+        
+        // Update player screen with loaded data
+        function updatePlayerScreen(data = null) {
+            const displayData = data || mazeData;
+            
+            playerValentineName.textContent = displayData.valentineName;
+            playerYourName.textContent = displayData.yourName;
+            finalValentineName.textContent = displayData.valentineName;
+            
+            // Set love letter
+            loveLetter.textContent = displayData.loveMessage;
+            
+            // Build memory gallery
+            memoryGallery.innerHTML = '';
+            
+            if (displayData.images && displayData.images.length > 0) {
+                displayData.images.forEach((imgSrc, index) => {
+                    const imgDiv = document.createElement('div');
+                    imgDiv.className = 'gallery-item';
+                    
+                    const img = document.createElement('img');
+                    img.src = imgSrc;
+                    img.alt = `Memory ${index + 1}`;
+                    
+                    imgDiv.appendChild(img);
+                    memoryGallery.appendChild(imgDiv);
+                });
+            } else {
+                // Add placeholders if no images
+                const placeholders = ['❤', '💕', '💖', '💝'];
+                placeholders.forEach((emoji, index) => {
+                    const placeholderDiv = document.createElement('div');
+                    placeholderDiv.className = 'gallery-item';
+                    placeholderDiv.style.display = 'flex';
+                    placeholderDiv.style.justifyContent = 'center';
+                    placeholderDiv.style.alignItems = 'center';
+                    placeholderDiv.style.fontSize = '3rem';
+                    placeholderDiv.style.backgroundColor = '#ffd1dc';
+                    placeholderDiv.innerHTML = emoji;
+                    
+                    memoryGallery.appendChild(placeholderDiv);
+                });
+            }
+        }
+        
+        // Image upload handling
+        uploadSection.addEventListener('click', () => {
+            imageUpload.click();
+        });
+        
+        imageUpload.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files).slice(0, 6); // Limit to 6 images
+            
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        // Compress image to avoid large base64 strings
+                        const compressedImg = compressImage(event.target.result, 800, 800, 0.7);
+                        mazeData.images.push(compressedImg);
+                        updateImagePreview();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+        
+        // Simple image compression function
+        function compressImage(dataUrl, maxWidth, maxHeight, quality) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.src = dataUrl;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    // Calculate new dimensions
+                    if (width > height) {
+                        if (width > maxWidth) {
+                            height = Math.round(height * maxWidth / width);
+                            width = maxWidth;
+                        }
+                    } else {
+                        if (height > maxHeight) {
+                            width = Math.round(width * maxHeight / height);
+                            height = maxHeight;
+                        }
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    // Return compressed image
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = () => resolve(dataUrl); // Fallback to original
+            });
+        }
+        
+        function updateImagePreview() {
+            previewArea.innerHTML = '';
+            mazeData.images.forEach((imgSrc, index) => {
+                const imgDiv = document.createElement('div');
+                imgDiv.className = 'preview-img';
+                
+                const img = document.createElement('img');
+                img.src = imgSrc;
+                img.alt = `Memory ${index + 1}`;
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-btn';
+                removeBtn.innerHTML = '×';
+                removeBtn.onclick = () => {
+                    mazeData.images.splice(index, 1);
+                    updateImagePreview();
+                };
+                
+                imgDiv.appendChild(img);
+                imgDiv.appendChild(removeBtn);
+                previewArea.appendChild(imgDiv);
+            });
+        }
+        
+        // Memory management
+        addMemoryBtn.addEventListener('click', () => {
+            const memoryText = memoryInput.value.trim();
+            if (memoryText) {
+                mazeData.memories.push(memoryText);
+                updateMemoriesList();
+                memoryInput.value = '';
+            }
+        });
+        
+        function updateMemoriesList() {
+            memoriesList.innerHTML = '';
+            mazeData.memories.forEach((memory, index) => {
+                const memoryDiv = document.createElement('div');
+                memoryDiv.className = 'memory-item';
+                
+                const memoryText = document.createElement('span');
+                memoryText.textContent = memory;
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.innerHTML = '×';
+                deleteBtn.title = 'Remove this memory';
+                deleteBtn.onclick = () => {
+                    mazeData.memories.splice(index, 1);
+                    updateMemoriesList();
+                };
+                
+                memoryDiv.appendChild(memoryText);
+                memoryDiv.appendChild(deleteBtn);
+                memoriesList.appendChild(memoryDiv);
+            });
+        }
+        
+        // Generate maze and shareable link - FIXED VERSION
+        generateBtn.addEventListener('click', () => {
+            // Collect data from form
+            mazeData.valentineName = valentineNameInput.value.trim() || 'My Valentine';
+            mazeData.yourName = yourNameInput.value.trim() || 'Your Secret Admirer';
+            mazeData.loveMessage = loveMessageInput.value.trim() || 'I have something special to ask you...';
+            
+            // Validate data
+            if (!mazeData.valentineName || !mazeData.yourName) {
+                alert("Please enter both names!");
+                return;
+            }
+            
+            // Save names for future use
+            localStorage.setItem('lastValentineName', mazeData.valentineName);
+            localStorage.setItem('lastYourName', mazeData.yourName);
+            
+            // Add default memories if not enough
+            if (mazeData.memories.length < 3) {
+                mazeData.memories = mazeData.memories.concat([
+                    "That time we stayed up all night talking",
+                    "Our first date at the little cafe",
+                    "The way you always know how to make me smile"
+                ]);
+            }
+            
+            // Generate a unique ID for this maze
+            currentMazeId = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+            
+            // Prepare data for storage (limit image size)
+            const dataToSave = {
+                valentineName: mazeData.valentineName,
+                yourName: mazeData.yourName,
+                loveMessage: mazeData.loveMessage,
+                memories: mazeData.memories,
+                escapeMessages: mazeData.escapeMessages,
+                images: mazeData.images.slice(0, 4) // Limit to 4 images to prevent storage issues
+            };
+            
+            // Save maze data to localStorage with ID
+            try {
+                localStorage.setItem(`valentineMaze_${currentMazeId}`, JSON.stringify(dataToSave));
+                console.log("Maze saved successfully with ID:", currentMazeId);
+            } catch (e) {
+                console.error("Error saving maze:", e);
+                alert("Error saving maze. Try reducing the number or size of images.");
+                return;
+            }
+            
+            // Create SHORT shareable URL using hash fragment
+            const baseUrl = window.location.origin + window.location.pathname;
+            const shortUrl = `${baseUrl}#maze=${currentMazeId}`;
+            
+            // Display both URLs
+            shareLinkInput.value = shortUrl;
+            shortLink.href = shortUrl;
+            shortLink.textContent = shortUrl;
+            
+            // Display share section
+            shareSection.style.display = 'block';
+            shortUrlContainer.style.display = 'block';
+            
+            // Scroll to share section
+            shareSection.scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        // Copy link to clipboard
+        copyBtn.addEventListener('click', () => {
+            shareLinkInput.select();
+            document.execCommand('copy');
+            
+            // Visual feedback
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+            }, 2000);
+        });
+        
+        // Preview the maze
+        previewBtn.addEventListener('click', () => {
+            // Switch to player mode for preview
+            creatorScreen.classList.remove('active');
+            playerScreen.classList.add('active');
+            currentMode = 'player';
+            
+            // Update player screen with current data
+            updatePlayerScreen();
+            buildMaze();
+            
+            // Update page title
+            pageTitle.textContent = "💝 Valentine's Heart Maze";
+            pageSubtitle.textContent = "A special adventure just for you";
+        });
+        
+        // Create new maze
+        newMazeBtn.addEventListener('click', () => {
+            // Clear form but keep names
+            const savedValentineName = valentineNameInput.value;
+            const savedYourName = yourNameInput.value;
+            
+            // Reset form
+            loveMessageInput.value = 'My dearest, every moment with you is a treasure. Your smile lights up my world, and your love gives me strength. Today, I want to ask you something very special...';
+            mazeData.images = [];
+            mazeData.memories = [
+                "Remember our first coffee together?",
+                "That time we danced in the rain",
+                "Our inside joke about pigeons"
+            ];
+            updateImagePreview();
+            updateMemoriesList();
+            
+            // Hide share section
+            shareSection.style.display = 'none';
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        });
+        
+        // Build the maze grid
+        function buildMaze() {
+            mazeGrid.innerHTML = '';
+            currentPosition = 0;
+            wrongCellsWithMemories = [];
+            
+            // Determine which wrong cells will have memories (3-5 random cells)
+            const allCells = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+            const wrongCells = allCells.filter(cell => !correctPath.includes(cell));
+            
+            // Shuffle wrong cells and pick 3-5 for memories
+            const shuffled = wrongCells.sort(() => 0.5 - Math.random());
+            const numMemories = Math.min(Math.max(3, mazeData.memories.length), 5, shuffled.length);
+            wrongCellsWithMemories = shuffled.slice(0, numMemories);
+            
+            // Create 3x3 maze grid
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'maze-cell';
+                cell.dataset.index = i;
+                
+                // Set cell content
+                if (i === 0) {
+                    cell.innerHTML = '<i class="fas fa-door-open"></i>';
+                    cell.title = 'Start here';
+                } else if (i === 8) {
+                    cell.innerHTML = '<i class="fas fa-heart"></i>';
+                    cell.title = 'The heart - your destination!';
+                } else if (correctPath.includes(i)) {
+                    cell.innerHTML = '<i class="fas fa-heartbeat"></i>';
+                } else {
+                    cell.innerHTML = '<i class="fas fa-question"></i>';
+                }
+                
+                // Add click event
+                cell.addEventListener('click', () => handleMazeClick(i, cell));
+                
+                mazeGrid.appendChild(cell);
+            }
+            
+            updateMazeDisplay();
+        }
+        
+        // Handle maze cell clicks
+        function handleMazeClick(cellIndex, cellElement) {
+            // Check if this is a valid move
+            const currentPathIndex = correctPath.indexOf(currentPosition);
+            const nextPathIndex = currentPathIndex + 1;
+            
+            if (cellIndex === correctPath[nextPathIndex]) {
+                // Correct move
+                currentPosition = cellIndex;
+                updateMazeDisplay();
+                
+                // Check if reached the end
+                if (cellIndex === 8) {
+                    setTimeout(() => {
+                        mazeView.style.display = 'none';
+                        treasureView.style.display = 'block';
+                        
+                        // Set up the escape-proof "No" button
+                        setupEscapeButton();
+                        
+                        // Scroll to treasure view
+                        treasureView.scrollIntoView({ behavior: 'smooth' });
+                    }, 800);
+                }
+            } else {
+                // Wrong move - show memory popup
+                cellElement.classList.add('wrong');
+                setTimeout(() => {
+                    cellElement.classList.remove('wrong');
+                }, 500);
+                
+                showMemoryPopup(cellIndex);
+            }
+        }
+        
+        // Set up the "No" button that escapes
+        function setupEscapeButton() {
+            escapeAttempts = 0;
+            
+            // Reset button position
+            noBtn.style.position = 'static';
+            noBtn.style.left = '';
+            noBtn.style.top = '';
+            noBtn.style.transform = '';
+            noBtn.style.transition = 'all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55)';
+            
+            // Update button text
+            noBtn.innerHTML = '<i class="fas fa-smile-wink"></i> Hmm, let me think...';
+            
+            // Add events to make it escape
+            noBtn.addEventListener('mouseenter', escapeButton);
+            noBtn.addEventListener('click', escapeButton);
+            noBtn.addEventListener('touchstart', escapeButton);
+        }
+        
+        // Make the "No" button escape
+        function escapeButton(e) {
+            e.preventDefault();
+            escapeAttempts++;
+            
+            // Make button position absolute so it can move
+            noBtn.style.position = 'absolute';
+            
+            // Get button container dimensions
+            const containerRect = finalButtons.getBoundingClientRect();
+            const buttonRect = noBtn.getBoundingClientRect();
+            
+            // Calculate new random position within container
+            const maxX = containerRect.width - buttonRect.width - 20;
+            const maxY = containerRect.height - buttonRect.height - 20;
+            
+            let newX, newY;
+            
+            // If it's one of the first few attempts, make it jump far
+            if (escapeAttempts <= 3) {
+                // Jump to opposite side
+                newX = Math.random() > 0.5 ? 10 : maxX - 10;
+                newY = Math.random() > 0.5 ? 10 : maxY - 10;
+            } else {
+                // Random position
+                newX = Math.random() * maxX;
+                newY = Math.random() * maxY;
+            }
+            
+            // Apply new position with bounce animation
+            noBtn.style.left = `${newX}px`;
+            noBtn.style.top = `${newY}px`;
+            
+            // Add bounce effect
+            noBtn.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                noBtn.style.transform = 'scale(1)';
+            }, 200);
+            
+            // Show a funny message
+            showEscapeMessage(e.clientX || 300, e.clientY || 300);
+            
+            // Change button text based on attempts
+            updateNoButtonText();
+            
+            // If they've tried too many times, make it extra difficult
+            if (escapeAttempts >= 10) {
+                // Make the button super jumpy
+                noBtn.style.transition = 'all 0.2s linear';
+                
+                // After 15 attempts, make it impossible to catch
+                if (escapeAttempts >= 15) {
+                    // Button starts moving on its own!
+                    startButtonRunAway();
+                }
+            }
+        }
+        
+        // Update "No" button text based on attempts
+        function updateNoButtonText() {
+            const texts = [
+                "Hmm, let me think...",
+                "Not so fast!",
+                "You can't catch me!",
+                "Try clicking YES instead!",
+                "I'm too quick for you!",
+                "The YES button is nicer!",
+                "You'll never click me!",
+                "Give up and click YES!",
+                "I'm untouchable!",
+                "YES is your destiny!",
+                "Resistance is futile!",
+                "Just say yes already!",
+                "My love is too strong!",
+                "You know you want to!",
+                "Stop chasing me!",
+                "Click YES, you know you want to!",
+                "I'm the button that got away!",
+                "Your cursor is no match for me!",
+                "YES is calling your name!",
+                "I'll keep running forever!"
+            ];
+            
+            const index = Math.min(escapeAttempts - 1, texts.length - 1);
+            if (index >= 0) {
+                noBtn.innerHTML = `<i class="fas fa-smile-wink"></i> ${texts[index]}`;
+            }
+            
+            // After many attempts, change icon
+            if (escapeAttempts > 5) {
+                noBtn.innerHTML = `<i class="fas fa-running"></i> ${texts[Math.min(index, texts.length - 1)]}`;
+            }
+        }
+        
+        // Make button run away on its own
+        function startButtonRunAway() {
+            let runInterval = setInterval(() => {
+                const containerRect = finalButtons.getBoundingClientRect();
+                const buttonRect = noBtn.getBoundingClientRect();
+                
+                const maxX = containerRect.width - buttonRect.width - 20;
+                const maxY = containerRect.height - buttonRect.height - 20;
+                
+                // Move to random position
+                const newX = Math.random() * maxX;
+                const newY = Math.random() * maxY;
+                
+                noBtn.style.left = `${newX}px`;
+                noBtn.style.top = `${newY}px`;
+            }, 500); // Move every 500ms
+            
+            // Stop after 30 seconds or when YES is clicked
+            setTimeout(() => {
+                clearInterval(runInterval);
+            }, 30000);
+        }
+        
+        // Show escape message
+        function showEscapeMessage(x, y) {
+            const messages = mazeData.escapeMessages;
+            const randomIndex = Math.floor(Math.random() * messages.length);
+            const message = messages[randomIndex];
+            
+            const messageEl = document.createElement('div');
+            messageEl.className = 'escape-message';
+            messageEl.textContent = message;
+            messageEl.style.left = `${x - 100}px`;
+            messageEl.style.top = `${y - 50}px`;
+            
+            document.body.appendChild(messageEl);
+            
+            // Remove after animation
+            setTimeout(() => {
+                document.body.removeChild(messageEl);
+            }, 2000);
+        }
+        
+        // Show memory popup for wrong moves
+        function showMemoryPopup(cellIndex) {
+            // Check if this cell has a memory assigned
+            if (wrongCellsWithMemories.includes(cellIndex)) {
+                // Get random memory (text or image)
+                const hasImages = mazeData.images.length > 0;
+                const useImage = hasImages && Math.random() > 0.5;
+                
+                if (useImage && mazeData.images.length > 0) {
+                    // Show a random image
+                    const randomImageIndex = Math.floor(Math.random() * mazeData.images.length);
+                    popupImg.innerHTML = '';
+                    
+                    const img = document.createElement('img');
+                    img.src = mazeData.images[randomImageIndex];
+                    popupImg.appendChild(img);
+                    
+                    // Get random memory text
+                    const randomMemoryIndex = Math.floor(Math.random() * mazeData.memories.length);
+                    popupText.textContent = mazeData.memories[randomMemoryIndex];
+                } else {
+                    // Show memory text only
+                    popupImg.innerHTML = '<i class="fas fa-heart" style="font-size: 4rem; color: #ff6b9d; margin-top: 40px;"></i>';
+                    
+                    // Get random memory text
+                    const randomMemoryIndex = Math.floor(Math.random() * mazeData.memories.length);
+                    popupText.textContent = mazeData.memories[randomMemoryIndex];
+                }
+            } else {
+                // Show generic wrong message
+                popupImg.innerHTML = '<i class="fas fa-map-signs" style="font-size: 4rem; color: #ff6b9d; margin-top: 40px;"></i>';
+                
+                const wrongMessages = [
+                    "Not that way! Try another path.",
+                    "Oops! That's not the right direction.",
+                    "Let's find the correct path together!",
+                    "Close, but not quite right!",
+                    "The heart is in a different direction!"
+                ];
+                
+                const randomIndex = Math.floor(Math.random() * wrongMessages.length);
+                popupText.textContent = wrongMessages[randomIndex];
+            }
+            
+            // Show popup
+            memoryPopup.style.display = 'flex';
+        }
+        
+        // Update maze display
+        function updateMazeDisplay() {
+            const cells = mazeGrid.querySelectorAll('.maze-cell');
+            cells.forEach((cell, index) => {
+                cell.classList.remove('current', 'path');
+                
+                if (index === currentPosition) {
+                    cell.classList.add('current');
+                }
+                
+                // Show path for cells we've already visited
+                const visitedIndex = correctPath.indexOf(index);
+                if (visitedIndex !== -1 && visitedIndex <= correctPath.indexOf(currentPosition)) {
+                    cell.classList.add('path');
+                }
+            });
+        }
+        
+        // Start button
+        startBtn.addEventListener('click', () => {
+            currentPosition = 0;
+            updateMazeDisplay();
+            
+            // Highlight the first move
+            setTimeout(() => {
+                const firstCell = mazeGrid.querySelector(`[data-index="${correctPath[1]}"]`);
+                if (firstCell) {
+                    firstCell.style.boxShadow = '0 0 0 3px #4dff88';
+                    setTimeout(() => {
+                        firstCell.style.boxShadow = '';
+                    }, 2000);
+                }
+            }, 500);
+        });
+        
+        // Popup close button
+        popupClose.addEventListener('click', () => {
+            memoryPopup.style.display = 'none';
+        });
+        
+        popupContinue.addEventListener('click', () => {
+            memoryPopup.style.display = 'none';
+        });
+        
+        // Yes button in treasure view
+        yesBtn.addEventListener('click', () => {
+            // Remove event listeners from no button
+            noBtn.removeEventListener('mouseenter', escapeButton);
+            noBtn.removeEventListener('click', escapeButton);
+            noBtn.removeEventListener('touchstart', escapeButton);
+            
+            // Show celebration
+            createCelebration();
+            
+            // Show success message
+            setTimeout(() => {
+                alert(`🎉 ${mazeData.valentineName}, you've made ${mazeData.yourName} the happiest person! Happy Valentine's Day! 💝`);
+            }, 1500);
+        });
+        
+        // Create celebration effect
+        function createCelebration() {
+            celebration.innerHTML = '';
+            
+            // Create lots of hearts and sparkles
+            for (let i = 0; i < 150; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    const types = ['❤', '💕', '💖', '💝', '✨', '🌟', '🥰', '😍'];
+                    heart.innerHTML = types[Math.floor(Math.random() * types.length)];
+                    heart.style.position = 'fixed';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = '100vh';
+                    heart.style.fontSize = Math.random() * 30 + 20 + 'px';
+                    heart.style.color = ['#ff6b9d', '#ff8e6e', '#ffcc00', '#aaffaa', '#8e44ad'][Math.floor(Math.random() * 5)];
+                    heart.style.zIndex = '2000';
+                    heart.style.pointerEvents = 'none';
+                    heart.style.textShadow = '0 2px 10px rgba(255,255,255,0.8)';
+                    celebration.appendChild(heart);
+                    
+                    // Animate falling up
+                    const duration = Math.random() * 3000 + 2000;
+                    const delay = Math.random() * 1000;
+                    
+                    const animation = heart.animate([
+                        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                        { transform: `translateY(-120vh) rotate(${Math.random()*360}deg)`, opacity: 0 }
+                    ], {
+                        duration: duration,
+                        delay: delay,
+                        easing: 'cubic-bezier(0.215, 0.610, 0.355, 1)'
+                    });
+                    
+                    animation.onfinish = () => heart.remove();
+                }, i * 20);
+            }
+            
+            // Add a big message
+            setTimeout(() => {
+                const message = document.createElement('div');
+                message.innerHTML = 'YOU SAID YES! 💝';
+                message.style.position = 'fixed';
+                message.style.top = '50%';
+                message.style.left = '50%';
+                message.style.transform = 'translate(-50%, -50%)';
+                message.style.fontSize = '3.5rem';
+                message.style.fontWeight = 'bold';
+                message.style.color = '#ff6b9d';
+                message.style.textShadow = '0 5px 20px rgba(255,255,255,0.9)';
+                message.style.zIndex = '2001';
+                message.style.textAlign = 'center';
+                celebration.appendChild(message);
+                
+                // Animate the message
+                message.animate([
+                    { transform: 'translate(-50%, -50%) scale(0.5)', opacity: 0 },
+                    { transform: 'translate(-50%, -50%) scale(1.2)', opacity: 1 },
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }
+                ], {
+                    duration: 1000,
+                    easing: 'cubic-bezier(0.68, -0.55, 0.27, 1.55)'
+                });
+                
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    message.remove();
+                }, 3000);
+            }, 500);
+        }
+        
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
